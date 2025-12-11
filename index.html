@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GREEN-AL-AIR Projektwebsite</title>
+
+    <!-- Tailwind CSS laden -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- React und ReactDOM laden -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+    <!-- Babel laden -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        neon: '#D2FF49',
+                        neonDark: '#A8CC3A', // Etwas dunklere Variante für Text-Hover falls nötig
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            /* Fallback */
+            background-color: #f4f4f4;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+
+<body class="text-gray-900 font-sans antialiased selection:bg-[#D2FF49] selection:text-black">
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const ArrowRight = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+        );
+
+        const Globe = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+        );
+
+        // --- Globaler Hintergrund (3-geteilt) ---
+        const SplitBackground = () => (
+            <div className="fixed inset-0 z-0 flex flex-col h-screen w-full pointer-events-none">
+                {/* Bild 1 - Oben */}
+                <div className="h-1/3 w-full relative overflow-hidden bg-gray-200">
+                    <img
+                        src="Bild1_aluminum-8594730_1920.jpg"
+                        className="w-full h-full object-cover grayscale opacity-40 transition-opacity duration-500"
+                        alt="Background Top"
+                        onError={(e) => {
+                            e.target.style.display = 'none';
+                            e.target.parentNode.classList.add('flex', 'items-center', 'justify-center');
+                            e.target.parentNode.innerHTML += '<span class="text-gray-500 text-xs font-mono">Bild 1 nicht geladen</span>';
+                        }}
+                    />
+                    <div className="absolute inset-0 bg-white/20"></div>
+                </div>
+
+                {/* Bild 2 - Mitte */}
+                <div className="h-1/3 w-full relative overflow-hidden bg-gray-300">
+                    <img
+                        src="Bild2_Ziehen_Migal.co.jpg"
+                        className="w-full h-full object-cover grayscale opacity-40 transition-opacity duration-500"
+                        alt="Background Middle"
+                        onError={(e) => {
+                            e.target.style.display = 'none';
+                            e.target.parentNode.classList.add('flex', 'items-center', 'justify-center');
+                            e.target.parentNode.innerHTML += '<span class="text-gray-500 text-xs font-mono">Bild 2 nicht geladen</span>';
+                        }}
+                    />
+                    <div className="absolute inset-0 bg-white/20"></div>
+                </div>
+
+                {/* Bild 3 - Unten */}
+                <div className="h-1/3 w-full relative overflow-hidden bg-gray-400">
+                    <img
+                        src="Bild3_WAAM2.jpg"
+                        className="w-full h-full object-cover grayscale opacity-40 transition-opacity duration-500"
+                        alt="Background Bottom"
+                        onError={(e) => {
+                            e.target.style.display = 'none';
+                            e.target.parentNode.classList.add('flex', 'items-center', 'justify-center');
+                            e.target.parentNode.innerHTML += '<span class="text-gray-800 text-sm font-bold font-mono bg-white/50 px-2 py-1 rounded">Bild 3 nicht geladen (Check Format/Name)</span>';
+                        }}
+                    />
+                    <div className="absolute inset-0 bg-white/20"></div>
+                </div>
+            </div>
+        );
+
+        // --- Header mit integriertem "Hero" Inhalt ---
+        const Header = () => (
+            <header className="relative z-50 bg-white/95 backdrop-blur-md shadow-lg border-b-4 border-neon">
+                <div className="mx-auto px-4 lg:px-6 py-4 lg:py-8 relative">
+                    {/* Flex Container für Header Inhalt */}
+                    <div className="flex flex-col lg:flex-row items-center justify-around gap-8">
+
+                        {/* Linkes Logo */}
+                        <div className="flex-shrink-0 order-1 lg:order-1 flex justify-center lg:justify-end">
+                            <img
+                                src="Logo_ohne_Text.png"
+                                alt="Gefördert durch Bundesministerium für Wirtschaft und Energie"
+                                className="size-48 min-w-48 lg:min-w-48 lg:size-96 object-contain drop-shadow-md"
+                            />
+                        </div>
+
+                        {/* Zentraler Bereich: Titel und Text */}
+                        <div className="w-full max-w-4xl flex flex-col items-center text-center z-10 order-3 lg:order-2 flex-grow mt-4 lg:mt-0 lg:px-8">
+                            <div className="flex flex-col items-center">
+                                <h1 className="text-3xl lg:text-5xl font-extrabold tracking-tighter text-black uppercase">
+                                    GREEN-AL-AIR
+                                </h1>
+                                <div className="h-2 w-32 bg-neon mt-2"></div>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-8 pt-6 lg:pt-8 w-full text-left">
+                                <div className="bg-gray-50/80 p-4 lg:p-6 rounded-lg border-l-4 border-neon shadow-sm">
+                                    <span className="inline-block py-1 px-3 rounded bg-neon text-black text-xs font-bold mb-3">
+                                        DE
+                                    </span>
+                                    <h2 className="text-lg font-bold text-gray-900 leading-snug mb-2">
+                                        Nachhaltige additiv gefertigte Aluminiumbauteile aus Sekundärmaterial für Luftfahrtanwendungen
+                                    </h2>
+                                    <p className="text-sm text-gray-700">
+                                        Ein innovativer Ansatz zur Reduzierung von CO2-Emissionen und Ressourcennutzung in der Luftfahrtindustrie.
+                                    </p>
+                                </div>
+                                <div className="bg-gray-50/80 p-4 lg:p-6 rounded-lg border-l-4 border-neon shadow-sm">
+                                    <span className="inline-block py-1 px-3 rounded bg-neon text-black text-xs font-bold mb-3">
+                                        EN
+                                    </span>
+                                    <h2 className="text-lg font-bold text-gray-900 leading-snug mb-2">
+                                        Sustainably additively manufactured aluminum components from secondary material for aerospace applications
+                                    </h2>
+                                    <p className="text-sm text-gray-700">
+                                        An innovative approach to reducing CO2 emissions and resource consumption in the aerospace industry.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Rechter Bereich: Großes Logo */}
+                        <div className="flex-shrink-0 order-2 lg:order-3 flex flex-col justify-center lg:justify-end items-center">
+                            <p className="text-sm font-semibold text-gray-800 text-center mb-6 px-2 leading-tight">
+                                Verbundforschungsprojekt im Rahmen<br />
+                                des Luftfahrtforschungsprogramm des<br />
+                                Bundes LuFo Klima
+                            </p>
+                            <img
+                                src="BMWE_Fz_2025_Office_de.svg"
+                                alt="Gefördert durch Bundesministerium für Wirtschaft und Energie"
+                                className="size-44 min-w-44 object-contain drop-shadow-md"
+                            />
+                        </div>
+                    </div>
+                </div>
+            </header>
+        );
+
+        const Section = ({ title, children, id }) => (
+            <section id={id} className="relative py-20 z-10">
+                <div className="container mx-auto px-4">
+                    <div className="mb-10 text-center">
+                        <h2 className="text-3xl font-bold text-white bg-black/80 inline-block px-6 py-2 transform -skew-x-12 border-b-4 border-neon">
+                            <span className="transform skew-x-12 inline-block">{title}</span>
+                        </h2>
+                    </div>
+
+                    <div className="max-w-7xl mx-auto bg-white/90 backdrop-blur shadow-2xl rounded-none border-l-8 border-neon p-6 lg:p-10">
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 divide-y lg:divide-y-0 lg:divide-x divide-gray-200">
+                            {children}
+                        </div>
+                    </div>
+                </div>
+            </section>
+        );
+
+        const ContentColumn = ({ lang, title, content, bullets }) => (
+            <div className={`space-y-4 ${lang === 'EN' ? 'pt-8 lg:pt-0 lg:pl-6' : 'pb-8 lg:pb-0 lg:pr-6'}`}>
+                <div className="flex items-center justify-between mb-4 border-b border-gray-200 pb-2">
+                    <h3 className="text-xl font-bold text-gray-900">{title}</h3>
+                    <span className={`text-xs font-bold px-2 py-1 ${lang === 'DE' ? 'bg-neon text-black' : 'bg-gray-200 text-gray-700'}`}>
+                        {lang}
+                    </span>
+                </div>
+
+                {content && content.split('\n').map((paragraph, idx) => (
+                    <p key={idx} className="text-gray-800 leading-relaxed text-justify">
+                        {paragraph}
+                    </p>
+                ))}
+
+                {bullets && (
+                    <ul className="space-y-3 mt-4">
+                        {bullets.map((bullet, idx) => (
+                            <li key={idx} className="flex items-start group">
+                                <div className="mt-1 mr-3 p-1 bg-neon rounded-full text-black flex-shrink-0 group-hover:bg-black group-hover:text-neon transition-colors">
+                                    <ArrowRight className="w-4 h-4" />
+                                </div>
+                                <span className="text-gray-800">{bullet}</span>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </div>
+        );
+
+        const WorkPackage = ({ number, titleDe, textDe, titleEn, textEn }) => (
+            <div className="mb-8 last:mb-0 border-b last:border-0 border-gray-200 pb-8 last:pb-0">
+                <div className="bg-black text-white p-3 border-l-4 border-neon mb-4 flex justify-between items-center">
+                    <h4 className="font-bold">AP {number} / WP {number}</h4>
+                    <div className="h-2 w-2 rounded-full bg-neon"></div>
+                </div>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:divide-x divide-gray-200">
+                    <div className="lg:pr-4">
+                        <h5 className="font-bold text-gray-900 mb-2">{titleDe}</h5>
+                        <p className="text-gray-700 text-sm leading-relaxed">{textDe}</p>
+                    </div>
+                    <div className="lg:pl-4">
+                        <h5 className="font-bold text-gray-600 mb-2">{titleEn}</h5>
+                        <p className="text-gray-600 text-sm leading-relaxed italic">{textEn}</p>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const Footer = () => (
+            <footer className="bg-black text-white py-12 relative z-10 border-t-4 border-neon">
+                <div className="container mx-auto px-4">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        {/* Partner 1: HEGGEMANN */}
+                        <div>
+                            <h3 className="text-xl font-bold mb-4 text-neon">Kontakt</h3>
+                            <div className="space-y-3 text-gray-300">
+                                <p className="font-semibold text-white">Verbundführer</p>
+                                 <p className="font-bold text-white">HEGGEMANN AG</p>
+                                <p>
+                                    Dr. Thomas Meyer – Head of Engineering<br />
+                                    E-Mail: <a href="mailto:meyer@heggemann.com" className="text-sm hover:underline text-neon">meyer@heggemann.com</a>
+                                </p>
+                                <a href="https://www.heggemann.com/" target="_blank" rel="noreferrer" className="inline-block mt-2 hover:opacity-80 transition-opacity">
+                                    <img src="HG_2025_Logo_RGB.svg" alt="HEGGEMANN AG Logo" className="h-12 w-auto object-contain bg-white p-1 rounded"
+                                        onError={(e) => { e.target.style.display = 'none'; e.target.parentNode.innerHTML = '<span class="text-neon text-sm underline">www.heggemann.com</span>'; }}
+                                    />
+                                </a>
+                            </div>
+                        </div>
+
+                        {/* Partner 2 & 3 */}
+                        <div>
+                            <h3 className="text-xl font-bold mb-4 text-neon">Partner</h3>
+                            <div className="space-y-6 text-gray-300">
+                                {/* FAU */}
+                                <div>
+                                    <p className="font-bold text-white">Friedrich-Alexander-Universität</p>
+                                    <p className="font-bold text-white">Erlangen-Nürnberg</p>
+                                    <p className="font-bold text-white">Materials Science & Engineering I</p>
+                                    <p>Prof. Dr.-Ing. Heinz Werner Höppel</p>
+                                    <a href="https://www.ww1.tf.fau.de/" target="_blank" rel="noreferrer" className="inline-block mt-2 hover:opacity-80 transition-opacity">
+                                        <img src="fau_ww1.png" alt="FAU Erlangen WW1 Logo" className="h-12 w-auto object-contain bg-white p-1 rounded"
+                                            onError={(e) => { e.target.style.display = 'none'; e.target.parentNode.innerHTML = '<span class="text-neon text-sm underline">Website</span>'; }}
+                                        />
+                                    </a>
+                                </div>
+                                {/* MIGAL.CO */}
+                                <div>
+                                    <p className="font-bold text-white">MIGAL.CO</p>
+                                    <p>Robert Lahnsteiner, Ing., SFI</p>
+                                    <a href="https://www.migal.co/" target="_blank" rel="noreferrer" className="inline-block mt-2 hover:opacity-80 transition-opacity">
+                                        <img src="miglalco.png" alt="MIGAL.CO Logo" className="h-12 w-auto object-contain bg-white p-1 rounded"
+                                            onError={(e) => { e.target.style.display = 'none'; e.target.parentNode.innerHTML = '<span class="text-neon text-sm underline">Website</span>'; }}
+                                        />
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 className="text-xl font-bold mb-4 text-neon">Förderung</h3>
+                            <p className="text-gray-400 text-sm mb-4">
+                                Gefördert durch das Bundesministerium für Wirtschaft und Energie aufgrund eines Beschlusses des Deutschen Bundestages.
+                            </p>
+                            <a href="https://luftfahrtforschungsprogramm.de/foerderung/lufo/" target="_blank" rel="noreferrer" className="text-xs text-gray-400 hover:text-white underline hover:decoration-neon">
+                                Luftfahrtforschungsprogramm
+                            </a>
+                        </div>
+                    </div>
+
+                    <div className="border-t border-gray-800 mt-12 pt-8 text-center text-gray-600 text-sm">
+                        &copy; 2025 GREEN-AL-AIR Project. All rights reserved. <br />
+                        Bildquellen: Pixabay/analogicus, HEGGEMANN AG, MIGAL.CO
+                    </div>
+                </div>
+            </footer>
+        );
+
+        const App = () => {
+            return (
+                <div className="font-sans min-h-screen flex flex-col relative">
+                    <SplitBackground />
+
+                    <Header />
+
+                    <main className="flex-grow">
+                        {/* Partner Section */}
+                        <Section title="Partner / Partners" id="partner">
+                            <ContentColumn
+                                lang="DE"
+                                title="Die Rolle der Partner"
+                                content="Die Rolle der Fa. MIGAL.CO im Verbund ist die Weiterentwicklung der Schweißlegierungen und die entsprechende Drahtherstellung in enger Abstimmung mit HEGGEMANN und dem Institut für Werkstoffwissenschaften MSE I. Die Fa. AMAG rolling GmbH, Ranshofen, Österreich stellt entsprechenden Produktionsabfällen aus der Strukturbauteilfertigung für Aluminium-Luftfahrtkomponenten und ggf. andere Schrotte zur Weiterverarbeitung dem Leichtmetallkompetenzzentrum Ranshofen, Österreich, zur Verfügung. Die AMAG rolling GmbH und das LKR sind als assoziative Partner im Projekt."
+                            />
+                            <ContentColumn
+                                lang="EN"
+                                title="Role of Partners"
+                                content="The role of the company MIGAL.CO in the consortium is to further develop welding alloys and produce corresponding wires in close coordination with HEGGEMANN and the Institute for Materials Science MSE I. The company AMAG rolling GmbH, Ranshofen, Austria provides suitable production waste from structural component manufacturing for aluminum aircraft components and other scrap for processing at the Light Metal Competence Center Ranshofen, Austria. Both AMAG rolling GmbH and LKR are associated partners in the project."
+                            />
+                        </Section>
+
+                        {/* Motivation Section */}
+                        <Section title="Motivation & Problemstellung" id="motivation">
+                            <ContentColumn
+                                lang="DE"
+                                title="Herausforderung"
+                                content="In der Luftfahrtindustrie besteht ein steigender Bedarf an nachhaltigen und leichten Materialien, um die CO2-Emissionen zu reduzieren und gleichzeitig die Leistung und Sicherheit der Flugzeuge zu verbessern. Aluminium ist eines der am häufigsten verwendeten Materialien in der Luftfahrt, aber seine Herstellung und Verarbeitung sind energie- und ressourcenintensiv. Daher besteht ein großer Herausforderung darin, nachhaltige Aluminiumlegierungen zu entwickeln und additive Fertigungstechnologien wie den Wire Arc Additive Manufacturing (WAAM)-Prozess zu optimieren."
+                            />
+                            <ContentColumn
+                                lang="EN"
+                                title="Motivation / Problem Statement"
+                                content="In the aerospace industry, there is a growing demand for sustainable and lightweight materials to reduce CO2 emissions while improving the performance and safety of aircraft. Aluminum is one of the most commonly used materials in aviation, but its production and processing are energy-intensive and resource-intensive. Therefore, there is a significant challenge in developing sustainable aluminum alloys and optimizing additive manufacturing technologies such as Wire Arc Additive Manufacturing (WAAM) process."
+                            />
+                        </Section>
+
+                        {/* Goals Section */}
+                        <Section title="Projektziel / Project Goals" id="goals">
+                            <ContentColumn
+                                lang="DE"
+                                title="Ziele"
+                                content={'Das Projekt "GREEN-AL-AIR" hat das Ziel, nachhaltige Aluminiumbauteile für die Luftfahrtindustrie herzustellen, indem es Sekundärmaterialien nutzt und additive Fertigungstechnologien optimiert. Die spezifischen Projektziele sind:'}
+                                bullets={[
+                                    "Entwicklung von Recyclingrouten für Aluminiumschrott und Herstellung von Halbzeugen mit einem hohen Sekundäranteil.",
+                                    "Optimierung des Drahtziehprozesses und des Schweißdrahts für den WAAM-Prozess, um die Qualität und Nachhaltigkeit der hergestellten Bauteile zu verbessern.",
+                                    "Entwicklung von Strategien zur Prozessfähigkeit, -optimierung und -qualitätssicherung sowie zur Bewertung der Nachhaltigkeit des WAAM-Prozesses."
+                                ]}
+                            />
+                            <ContentColumn
+                                lang="EN"
+                                title="Objectives"
+                                content={'The project "GREEN-AL-AIR" aims to produce sustainable aluminum components for the aerospace industry by utilizing secondary materials and optimizing additive manufacturing technologies to achieve this goal. The specific project objectives are:'}
+                                bullets={[
+                                    "Development of recycling routes for aluminum scrap and production of semi-finished products with a high secondary material content.",
+                                    "Optimization of wire drawing process and welding wire for WAAM process to improve the quality and sustainability of manufactured components.",
+                                    "Development of strategies for process capability, optimization, and quality assurance as well as evaluation of the sustainability of the WAAM process."
+                                ]}
+                            />
+                        </Section>
+
+                        {/* Execution Section */}
+                        <div className="relative py-20 z-10">
+                            <div className="container mx-auto px-4">
+                                <div className="mb-10 text-center">
+                                    <h2 className="text-3xl font-bold text-white bg-black/80 inline-block px-6 py-2 transform -skew-x-12 border-b-4 border-neon">
+                                        <span className="transform skew-x-12 inline-block">Durchführung / Execution</span>
+                                    </h2>
+                                </div>
+
+                                <div className="max-w-5xl mx-auto bg-white/95 backdrop-blur shadow-2xl p-8 lg:p-12 border-t-8 border-neon">
+                                    <div className="text-center mb-12">
+                                        <p className="max-w-3xl mx-auto text-gray-700 font-medium">
+                                            Die nachfolgenden Arbeitspakete stehen für die maßgeblichen Forschungstätigkeiten in der Projektlaufzeit von 42 Monaten: / The following work packages represent the key research activities throughout the project's duration of 42 months:
+                                        </p>
+                                    </div>
+
+                                    <WorkPackage
+                                        number="1"
+                                        titleDe="Schweißdrahtherstellung & Optimierung für WAAM aus luftfahrttauglichen Sekundär-Al-Legierungen"
+                                        textDe="In diesem Hauptarbeitspaket geht es darum, Schweißdrähte aus Sekundär-Aluminiumlegierungen herzustellen und zu optimieren, die für den Wire Arc Additive Manufacturing (WAAM)-Prozess geeignet sind. Die Arbeiten gliedern sich in drei bis fünf Arbeitspakete, die von den Partnern verantwortet werden."
+                                        titleEn="Welding wire production and optimization for WAAM from airworthy secondary Al alloys"
+                                        textEn="In this main work package, the aim is to produce and optimize welding wires made from secondary aluminum alloys that are suitable for the WAAM process. The tasks are divided into three to five work packages primarily responsible by the project partners."
+                                    />
+
+                                    <WorkPackage
+                                        number="2"
+                                        titleDe="Optimierungs- und Qualitätssicherungsstrategien WAAM-Prozess"
+                                        textDe="In diesem HAP geht es darum, den WAAM-Prozess zu optimieren und Strategien zur Qualitätssicherung zu entwickeln, um die Nachhaltigkeit und Leistung der hergestellten Aluminiumbauteile zu verbessern."
+                                        titleEn="Optimization and quality assurance strategies for WAAM process"
+                                        textEn="In this work package, the aim is to optimize the WAAM process and develop strategies for quality assurance to improve the sustainability and performance of manufactured aluminum components."
+                                    />
+
+                                    <WorkPackage
+                                        number="3"
+                                        titleDe="Eigenschaften der Sekundärlegierungen & Vergleich Referenzen"
+                                        textDe="In diesem Hauptarbeitspaket werden die Eigenschaften der hergestellten Sekundär-Aluminiumlegierungen charakterisiert und mit Referenzmaterialien verglichen, um die Leistung und Nachhaltigkeit der Legierungen zu bewerten."
+                                        titleEn="Properties of secondary alloys & comparison with references"
+                                        textEn="In this main work package, the properties of produced secondary aluminum alloys will be characterized and compared with reference materials to evaluate their performance and sustainability."
+                                    />
+
+                                    <WorkPackage
+                                        number="4"
+                                        titleDe="Qualifizierung an Demonstrator & Potentialbewertung"
+                                        textDe="Qualifizierung der hergestellten Aluminiumbauteile an einem Demonstrator und Bewertung des Potenzials der nachhaltigen Aluminiumlegierungen für die Luftfahrtindustrie."
+                                        titleEn="Qualification on demonstrator & potential assessment"
+                                        textEn="Qualification of the manufactured aluminum components on a demonstrator and evaluation of the potential of sustainable aluminum alloys for the aerospace industry."
+                                    />
+
+                                    <div className="mt-12 p-6 bg-gray-100 rounded-lg text-sm text-gray-700 italic border-l-4 border-neon flex items-start">
+                                        <div className="mr-4 mt-1 text-neon font-bold text-xl">i</div>
+                                        <div>
+                                            <p className="mb-2"><strong>Projektmanagement:</strong> Jedes Hauptarbeitspaket und auch jedes AP wird von einem geförderten Projektpartner verantwortlich bearbeitet. Der jeweilige Partner ist für die Umsetzung, Schnittstellenmanagement und Dokumentation verantwortlich.</p>
+                                            <p className="text-gray-500"><strong>Project Management:</strong> Each main work package and sub-work package is responsibly handled by a funded project partner. The respective partner is responsible for implementation, interface management, and documentation.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+
+                    <Footer />
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+
+</html>
